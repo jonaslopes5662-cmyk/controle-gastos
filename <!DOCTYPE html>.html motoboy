@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <title>Controle de Gastos - Motoboy</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f0f2f5;
+      margin: 0;
+      padding: 20px;
+      text-align: center;
+    }
+    h1 {
+      color: #333;
+    }
+    .card {
+      background: #fff;
+      padding: 20px;
+      margin: auto;
+      border-radius: 12px;
+      max-width: 400px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+    }
+    input, button {
+      width: 90%;
+      padding: 10px;
+      margin: 8px 0;
+      border-radius: 8px;
+      border: 1px solid #ccc;
+      font-size: 16px;
+    }
+    button {
+      background: #007bff;
+      color: white;
+      border: none;
+      cursor: pointer;
+    }
+    button:hover {
+      background: #0056b3;
+    }
+    ul {
+      list-style: none;
+      padding: 0;
+    }
+    li {
+      background: #f8f9fa;
+      margin: 6px 0;
+      padding: 10px;
+      border-radius: 6px;
+      text-align: left;
+    }
+    .total {
+      font-weight: bold;
+      margin-top: 15px;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>Controle de Gastos</h1>
+    <input type="text" id="descricao" placeholder="Ex: Gasolina, Almoço">
+    <input type="number" id="valor" placeholder="Valor em R$">
+    <button onclick="adicionarGasto()">Adicionar Gasto</button>
+
+    <ul id="lista"></ul>
+    <p class="total">Total: R$ <span id="total">0.00</span></p>
+    <button onclick="limparGastos()" style="background:red;">Limpar Todos</button>
+  </div>
+
+  <script>
+    let gastos = JSON.parse(localStorage.getItem("gastos")) || [];
+    let total = 0;
+
+    function atualizarTela() {
+      const lista = document.getElementById("lista");
+      lista.innerHTML = "";
+      total = 0;
+
+      gastos.forEach(g => {
+        const item = document.createElement("li");
+        item.textContent = `${g.descricao} - R$ ${g.valor.toFixed(2)}`;
+        lista.appendChild(item);
+        total += g.valor;
+      });
+
+      document.getElementById("total").textContent = total.toFixed(2);
+    }
+
+    function adicionarGasto() {
+      const descricao = document.getElementById("descricao").value;
+      const valor = parseFloat(document.getElementById("valor").value);
+
+      if (descricao === "" || isNaN(valor)) {
+        alert("Preencha a descrição e o valor!");
+        return;
+      }
+
+      gastos.push({ descricao, valor });
+      localStorage.setItem("gastos", JSON.stringify(gastos));
+
+      atualizarTela();
+
+      document.getElementById("descricao").value = "";
+      document.getElementById("valor").value = "";
+    }
+
+    function limparGastos() {
+      if (confirm("Tem certeza que deseja apagar todos os gastos?")) {
+        gastos = [];
+        localStorage.removeItem("gastos");
+        atualizarTela();
+      }
+    }
+
+    // Atualiza a tela ao abrir
+    atualizarTela();
+  </script>
+</body>
+</html>
